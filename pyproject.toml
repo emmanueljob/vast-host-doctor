@@ -26,7 +26,7 @@ Issues = "https://github.com/emmanueljob/vast-host-doctor/issues"
 vast-host-doctor = "vast_doctor:main"
 
 [tool.setuptools]
-py-modules = ["vast_doctor"]
+py-modules = ["vast_doctor", "vast_performance"]
 
 [tool.setuptools.dynamic]
 version = {attr = "vast_doctor.__version__"}

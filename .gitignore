@@ -9,3 +9,5 @@ dist/
 .env.*
 *.log
 vast-host-report*.json
+vast-baseline*.json
+vast-performance*.json

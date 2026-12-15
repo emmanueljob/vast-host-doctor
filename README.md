@@ -47,6 +47,20 @@ The network option pings `1.1.1.1`, resolves `vast.ai`, queries `ifconfig.me` fo
 
 The report marks each check `PASS`, `FAIL`, `UNKNOWN`, `SKIP`, or `INFO`. Failed and inconclusive checks include troubleshooting URLs. Exit status is 0 when completed checks pass, 1 for a failure, and 2 for an incomplete result or usage error.
 
+## Compare performance before and during a workload
+
+On the same host and boot, capture a quiet baseline, then repeat the measurement while your normal workload is running:
+
+```sh
+vast-host-doctor --save-baseline vast-baseline-idle.json --sample-seconds 10
+# Start or wait for the workload you want to investigate.
+vast-host-doctor --compare-baseline vast-baseline-idle.json --sample-seconds 10
+```
+
+Use `--performance` for a one-off snapshot. The report includes CPU busy time, I/O wait, hypervisor steal, available RAM, and Linux CPU, memory, and I/O pressure. On NVIDIA hosts it also shows per-GPU utilization, VRAM, temperature, power, and visible compute processes. The comparison reports changes in these measurements and CPU usage by context among the five busiest visible processes.
+
+GPU measurements are snapshots rather than a benchmark or a measure of Vast.ai allocation. Compare samples from the same boot because GPU indices can change across reboots. Process ownership is inferred from the Linux process and cgroup data that the current user can read. Container and VM work may belong to a renter, so the report never treats it as spare capacity. Process names and PIDs appear only in the local text view for identified system services and the caller's own visible user processes. JSON reports and baseline files omit process names, PIDs, command lines, and GPU UUIDs.
+
 ## Export a report
 
 ```sh

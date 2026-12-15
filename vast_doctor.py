@@ -14,6 +14,8 @@ from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Mapping, Optional
 
+from vast_performance import collect_performance, compare_performance, observations, print_performance
+
 
 __version__ = "0.1.0"
 
@@ -64,6 +66,8 @@ HELP_CHECKS = """What Vast Host Doctor checks
   Host port configuration     Configured range syntax and ports per visible GPU
   Offline network checks      Ping 1.1.1.1, resolve vast.ai, look up public IPv4 with
                               ifconfig.me, and reach cloud.vast.ai over HTTPS
+  Performance mode           Sample CPU, pressure, GPU metrics and visible work;
+                              save an idle baseline and compare during a workload
 
 Run from the Manager install directory to include its installer log, or use
 --install-log. External port reachability, bandwidth, GPU workload tests,
@@ -699,6 +703,41 @@ def print_report(findings, primary, mode):
     print(textwrap.fill(primary.next_step, width=width, initial_indent="  ", subsequent_indent="  "))
 
 
+def run_performance(args, parser):
+    if platform.system() != "Linux":
+        parser.error("performance sampling requires a Linux host")
+    baseline = None
+    if args.compare_baseline is not None:
+        try:
+            baseline = json.loads(args.compare_baseline.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            parser.error("could not read the performance baseline")
+    snapshot, cpu_processes, gpu_processes = collect_performance(run_probe, args.sample_seconds)
+    comparison = None
+    if args.compare_baseline is not None:
+        try:
+            comparison = compare_performance(snapshot, baseline)
+        except ValueError as error:
+            parser.error(str(error))
+    if args.save_baseline is not None:
+        try:
+            with args.save_baseline.open("x", encoding="utf-8") as output:
+                json.dump(snapshot, output, indent=2)
+                output.write("\n")
+        except OSError as error:
+            parser.error(f"could not save the baseline ({error.strerror})")
+    if args.json:
+        report = {**snapshot, "observations": observations(snapshot)}
+        if comparison is not None:
+            report["comparison"] = comparison
+        print(json.dumps(report, indent=2))
+    else:
+        print_performance(snapshot, cpu_processes, gpu_processes, comparison)
+        if args.save_baseline is not None:
+            print(f"\nSaved baseline to {args.save_baseline}")
+    return 0 if "cpu_busy_pct" in snapshot["host"] else 2
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description=__doc__, epilog=HELP_CHECKS, formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -708,10 +747,24 @@ def main(argv=None):
     parser.add_argument("--network", action="store_true", help="run the Offline Machine network checks")
     parser.add_argument("--install-log", type=Path, help="read a Manager installer log at this path")
     parser.add_argument("--expected-gpus", type=int, help="compare detected GPUs with a known physical count")
+    parser.add_argument("--performance", action="store_true", help="sample resource use and competing work")
+    baseline = parser.add_mutually_exclusive_group()
+    baseline.add_argument("--save-baseline", type=Path, help="save a new performance baseline JSON file")
+    baseline.add_argument("--compare-baseline", type=Path, help="compare a fresh sample with a saved baseline")
+    parser.add_argument("--sample-seconds", type=int, metavar="SECONDS", help="sample CPU use for 1–15 seconds (default 2)")
     parser.add_argument("--version", action="version", version="%(prog)s " + __version__)
     args = parser.parse_args(argv)
     if args.expected_gpus is not None and args.expected_gpus < 1:
         parser.error("--expected-gpus must be at least 1")
+    if args.performance or args.save_baseline is not None or args.compare_baseline is not None:
+        if args.fixture is not None or args.network or args.install_log is not None or args.expected_gpus is not None:
+            parser.error("performance sampling runs separately from readiness checks")
+        args.sample_seconds = 2 if args.sample_seconds is None else args.sample_seconds
+        if not 1 <= args.sample_seconds <= 15:
+            parser.error("--sample-seconds must be between 1 and 15")
+        return run_performance(args, parser)
+    if args.sample_seconds is not None:
+        parser.error("--sample-seconds requires performance sampling")
 
     if args.fixture is not None:
         if args.install_log is not None:
