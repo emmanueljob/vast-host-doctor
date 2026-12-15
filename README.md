@@ -74,6 +74,12 @@ Bug reports and pull requests are welcome. For a diagnostic issue, include the O
 
 Run `uv build` from the source checkout to produce a wheel and source distribution in `dist/`.
 
+## Publishing
+
+The [PyPI distribution workflow](https://github.com/emmanueljob/vast-host-doctor/actions/workflows/pypi.yml) tests the code, builds the distributions, and checks their metadata. To publish a new version, update `__version__` in `vast_doctor.py` and run the workflow from `main` with **publish** enabled. With the input disabled, the workflow runs the checks and saves the build artifacts.
+
+The first upload requires a [pending PyPI Trusted Publisher](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/) for project `vast-host-doctor`, owner `emmanueljob`, repository `vast-host-doctor`, workflow `pypi.yml`, and environment `pypi`.
+
 [Vast.ai Offline Machine troubleshooting guide](https://docs.vast.ai/host/machine-offline) · [Vast.ai Host Setup](https://cloud.vast.ai/host/setup/)
 
 ## License
