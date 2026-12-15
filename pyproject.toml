@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vast-host-doctor"
+description = "Independent, read-only diagnostics for Vast.ai GPU hosts"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+dynamic = ["version"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: System :: Systems Administration",
+]
+
+[project.urls]
+Repository = "https://github.com/emmanueljob/vast-host-doctor"
+Issues = "https://github.com/emmanueljob/vast-host-doctor/issues"
+
+[project.scripts]
+vast-host-doctor = "vast_doctor:main"
+
+[tool.setuptools]
+py-modules = ["vast_doctor"]
+
+[tool.setuptools.dynamic]
+version = {attr = "vast_doctor.__version__"}

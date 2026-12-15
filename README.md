@@ -6,16 +6,30 @@ A read-only command-line tool for GPU hosts troubleshooting a machine that appea
 
 **Early, partially tested version.** Automated tests run on macOS and Ubuntu, and live Linux probes were smoke-tested in an Ubuntu 24.04 ARM64 VM. NVIDIA responses and some Manager states were simulated. A real NVIDIA host, GPU access inside containers, and end-to-end Vast.ai registration and verification remain untested.
 
-## Run it on an Ubuntu host
+## Install
 
-Use Python 3.9 or newer. The live checks assume Ubuntu, systemd, and the standard Vast.ai host layout. The optional network checks use `ping`, `nslookup`, and `curl`. Run as your normal host user. Restricted probes appear as `UNKNOWN`.
+Use Python 3.9 or newer. Install directly from GitHub with [uv](https://docs.astral.sh/uv/getting-started/installation/):
 
 ```sh
-git clone https://github.com/emmanueljob/vast-host-doctor.git
-cd vast-host-doctor
-python3 vast_doctor.py --help
-python3 vast_doctor.py
-python3 vast_doctor.py --network
+uv tool install 'git+https://github.com/emmanueljob/vast-host-doctor.git'
+```
+
+Or use pip in a virtual environment:
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install 'git+https://github.com/emmanueljob/vast-host-doctor.git'
+```
+
+## Run it on an Ubuntu host
+
+The live checks assume Ubuntu, systemd, and the standard Vast.ai host layout. The optional network checks use `ping`, `nslookup`, and `curl`. Run as your normal host user. Restricted probes appear as `UNKNOWN`.
+
+```sh
+vast-host-doctor --help
+vast-host-doctor
+vast-host-doctor --network
 ```
 
 Use `--expected-gpus 4` if you know the host should have four GPUs. Use `--install-log /path/to/vast_host_install.log` to inspect an installer log outside the current directory.
@@ -36,16 +50,18 @@ The report marks each check `PASS`, `FAIL`, `UNKNOWN`, `SKIP`, or `INFO`. Failed
 ## Export a report
 
 ```sh
-python3 vast_doctor.py --network --json > vast-host-report.json
+vast-host-doctor --network --json > vast-host-report.json
 ```
 
 The report uses fixed messages and omits raw logs, GPU identifiers, the observed public IP, and configuration values. Review any report before sharing it. For a real outage, Vast.ai Support may also need the machine ID, time and timezone, rental state, and recent host changes.
 
 ## Try it without a GPU
 
-The bundled fixtures work on macOS and Linux. They contain synthetic data and run without local system or network probes.
+The repository's fixtures work on macOS and Linux. They contain synthetic data and run without local system or network probes.
 
 ```sh
+git clone https://github.com/emmanueljob/vast-host-doctor.git
+cd vast-host-doctor
 python3 vast_doctor.py --fixture tests/fixtures/nvml-mismatch.json
 python3 -B -m unittest discover -s tests -v
 ```
@@ -55,6 +71,8 @@ Fixtures cover a missing Manager service, a driver/library mismatch during a ser
 ## Contributing
 
 Bug reports and pull requests are welcome. For a diagnostic issue, include the OS and architecture, expected result, and actual result. Use a synthetic fixture or a reviewed report to reproduce it.
+
+Run `uv build` from the source checkout to produce a wheel and source distribution in `dist/`.
 
 [Vast.ai Offline Machine troubleshooting guide](https://docs.vast.ai/host/machine-offline) · [Vast.ai Host Setup](https://cloud.vast.ai/host/setup/)
 

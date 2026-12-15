@@ -15,6 +15,9 @@ from pathlib import Path
 from typing import Mapping, Optional
 
 
+__version__ = "0.1.0"
+
+
 PROBES = {
     "os": ("cat", "/etc/os-release"),
     "manager": ("systemctl", "show", "--property=LoadState,ActiveState,SubState,ActiveEnterTimestamp,NRestarts", "vastai.service"),
@@ -705,6 +708,7 @@ def main(argv=None):
     parser.add_argument("--network", action="store_true", help="run the Offline Machine network checks")
     parser.add_argument("--install-log", type=Path, help="read a Manager installer log at this path")
     parser.add_argument("--expected-gpus", type=int, help="compare detected GPUs with a known physical count")
+    parser.add_argument("--version", action="version", version="%(prog)s " + __version__)
     args = parser.parse_args(argv)
     if args.expected_gpus is not None and args.expected_gpus < 1:
         parser.error("--expected-gpus must be at least 1")
