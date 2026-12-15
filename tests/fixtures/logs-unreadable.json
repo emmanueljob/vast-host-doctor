@@ -1,0 +1,42 @@
+{
+  "os": {
+    "exit_code": 0,
+    "stdout": "ID=ubuntu\nVERSION_ID=\"24.04\"\n"
+  },
+  "manager": {
+    "exit_code": 0,
+    "stdout": "LoadState=loaded\nActiveState=active\nSubState=running\n"
+  },
+  "gpu": {
+    "exit_code": 0,
+    "stdout": "GPU 0: NVIDIA GeForce RTX 4090 (UUID: GPU-mock-private-id)\n"
+  },
+  "docker": {
+    "exit_code": 0,
+    "stdout": "LoadState=loaded\nActiveState=active\nSubState=running\n"
+  },
+  "docker_config": {
+    "exit_code": 0,
+    "stdout": "{\"runtimes\":{\"nvidia\":{\"path\":\"nvidia-container-runtime\"}}}"
+  },
+  "toolkit": {
+    "exit_code": 0,
+    "stdout": "NVIDIA Container Toolkit CLI version 1.17.8\n"
+  },
+  "mount": {
+    "exit_code": 0,
+    "stdout": "xfs\n"
+  },
+  "space": {
+    "exit_code": 0,
+    "stdout": "     Avail     IFree\n 190000000  23000000\n"
+  },
+  "manager_log": {
+    "exit_code": 1,
+    "stderr": "tail: Permission denied\n"
+  },
+  "journal": {
+    "exit_code": 1,
+    "stderr": "No journal files were opened due to insufficient permissions.\n"
+  }
+}

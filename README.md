@@ -1,0 +1,63 @@
+# Vast Host Doctor
+
+A read-only command-line tool for GPU hosts troubleshooting a machine that appears offline or is missing from the Vast.ai console. It summarizes local evidence, suggests a next step, and links to troubleshooting guides.
+
+**Independent community project.** The maintainers do not work for Vast.ai, and Vast.ai has no affiliation with or endorsement of this project.
+
+**Early, partially tested version.** Automated tests run on macOS and Ubuntu, and live Linux probes were smoke-tested in an Ubuntu 24.04 ARM64 VM. NVIDIA responses and some Manager states were simulated. A real NVIDIA host, GPU access inside containers, and end-to-end Vast.ai registration and verification remain untested.
+
+## Run it on an Ubuntu host
+
+Use Python 3.9 or newer. The live checks assume Ubuntu, systemd, and the standard Vast.ai host layout. The optional network checks use `ping`, `nslookup`, and `curl`. Run as your normal host user. Restricted probes appear as `UNKNOWN`.
+
+```sh
+git clone https://github.com/emmanueljob/vast-host-doctor.git
+cd vast-host-doctor
+python3 vast_doctor.py --help
+python3 vast_doctor.py
+python3 vast_doctor.py --network
+```
+
+Use `--expected-gpus 4` if you know the host should have four GPUs. Use `--install-log /path/to/vast_host_install.log` to inspect an installer log outside the current directory.
+
+## What it checks
+
+| Area | Evidence collected |
+| --- | --- |
+| Vast Manager | Service state, activation time, restart count, and recognized installer and daemon log messages |
+| NVIDIA GPUs | GPU enumeration, known NVML errors, detailed driver output, and NVIDIA or PCIe kernel messages when readable |
+| Docker and storage | Docker service, static runtime configuration, toolkit availability, XFS and project quotas, free space and inodes |
+| Networking | Configured port range and, with `--network`, ICMP, DNS, public IPv4, and HTTPS reachability |
+
+The network option pings `1.1.1.1`, resolves `vast.ai`, queries `ifconfig.me` for the outbound IPv4, and performs a direct HTTPS request to `cloud.vast.ai`. It does not use a Vast.ai API key. Inbound port forwarding, controller connectivity, active rentals, and marketplace status require separate evidence. Controller resets, service restarts, and driver changes are operator actions.
+
+The report marks each check `PASS`, `FAIL`, `UNKNOWN`, `SKIP`, or `INFO`. Failed and inconclusive checks include troubleshooting URLs. Exit status is 0 when completed checks pass, 1 for a failure, and 2 for an incomplete result or usage error.
+
+## Export a report
+
+```sh
+python3 vast_doctor.py --network --json > vast-host-report.json
+```
+
+The report uses fixed messages and omits raw logs, GPU identifiers, the observed public IP, and configuration values. Review any report before sharing it. For a real outage, Vast.ai Support may also need the machine ID, time and timezone, rental state, and recent host changes.
+
+## Try it without a GPU
+
+The bundled fixtures work on macOS and Linux. They contain synthetic data and run without local system or network probes.
+
+```sh
+python3 vast_doctor.py --fixture tests/fixtures/nvml-mismatch.json
+python3 -B -m unittest discover -s tests -v
+```
+
+Fixtures cover a missing Manager service, a driver/library mismatch during a service restart, a missing Docker mount, unreadable logs, and local checks passing while marketplace status still needs confirmation.
+
+## Contributing
+
+Bug reports and pull requests are welcome. For a diagnostic issue, include the OS and architecture, expected result, and actual result. Use a synthetic fixture or a reviewed report to reproduce it.
+
+[Vast.ai Offline Machine troubleshooting guide](https://docs.vast.ai/host/machine-offline) · [Vast.ai Host Setup](https://cloud.vast.ai/host/setup/)
+
+## License
+
+[MIT](LICENSE)
